@@ -200,6 +200,10 @@ if not bars.empty:
 
 向前翻页可传 `before=metadata["next_before"]`。两个游标均排除边界那一根。若 `coverage_limited` 为真，本次仅有部分历史可用。盘中同一分钟内重复查询可能返回零根新增。
 
+付费账号通过 SDK 和 MCP 持续查询同一只证券，共用一个监控名额。盘中按开始持续查询的先后顺序，前 30 只优先刷新，另外 170 只在繁忙时可能降速。通常停止查询 3 分钟后释放名额。如果建议等待时间更长，名额保留到建议时间后 30 秒。单次查看、向前翻页及盘后查询不占持续监控名额。
+
+报价用 `api.cn_quote("600031.SH")`，当日分钟线用 `api.cn_intraday("600031.SH", frequency="5")`。报价看 `result["metadata"]`，分钟线看 `df.attrs["metadata"]`。其中 `source_as_of` 是行情截至时间，`next_refresh_at` 是建议下次查询时间（北京时间），`monitor_group` 为 `priority`、`regular` 或 `on_demand`。跨日分钟线只返回已收完的 K 线。收到 429 时按 `retry_after` 等待。
+
 **查询为空或报错时，先检查什么？**
 
 先核对证券代码、日期参数、服务权限、数据权限与配额，再按错误码处理。空结果或缺失值不等于零。联系支持时提供接口名、发生时间和脱敏后的错误信息，避免发送完整 Token。
