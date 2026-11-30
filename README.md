@@ -187,7 +187,18 @@ SDK 客户端可免费下载。通过微信申请可享 30 天免费试用；开
 
 **可以获取实时行情吗？**
 
-SDK 的 A 股日线用于历史数据研究。A 股或 ETF 的最新可用报价、当日分钟线可通过 MCP 查询，时效以返回的数据时间为准。
+使用 `api.cn_minute_bars("600031.SH", frequency="5", limit=2400)` 获取单只沪深股票或 ETF 的跨日分钟 K。支持 1、5、15、30、60 分钟，上证指数 `000001.SH` 支持 1 分钟。MCP 对应工具为 `get_cn_minute_bars`。当日报价和当日分钟线也可分别使用 `get_cn_quote` 和 `get_cn_intraday`。
+
+默认返回最近 240 根，每次最多 2,400 根。数据按北京时间升序排列，价格为未复权，成交量单位为股。行数套餐按实际交付的根数扣减，SDK 和 MCP 共用账户额度。尚未配置行数套餐的老账户仅记录行数，沿用原账户限制。历史覆盖因证券和周期而异，可从 `df.attrs["metadata"]` 查看实际覆盖、返回根数和数据截至时间。
+
+```python
+bars = api.cn_minute_bars("600031.SH", frequency="5", limit=2400)
+if not bars.empty:
+    cursor = bars.attrs["metadata"]["next_after"]
+    new_bars = api.cn_minute_bars("600031.SH", frequency="5", after=cursor)
+```
+
+向前翻页可传 `before=metadata["next_before"]`。两个游标均排除边界那一根。若 `coverage_limited` 为真，本次仅有部分历史可用。盘中同一分钟内重复查询可能返回零根新增。
 
 **查询为空或报错时，先检查什么？**
 
