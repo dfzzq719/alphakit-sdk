@@ -216,6 +216,6 @@ if not bars.empty:
 
 ## 可运行示例与问题反馈
 
-[运行两个 Python 研究示例](EXAMPLES.md) · [反馈问题](SUPPORT.md) · [版本记录](releases/)
+[运行 Python 研究示例](EXAMPLES.md) · [盘中行情与分钟 K](https://alphakit.cn/help/research/intraday-monitoring.html) · [反馈问题](SUPPORT.md) · [版本记录](releases/)
 
 本仓库公开使用文档、调用示例与离线测试。示例代码采用 MIT 许可；SDK 安装包沿用各版本的许可声明。AlphaKit 服务端与核心业务实现保持私有，数据访问按账户授权。详见 [公开范围与许可](COPYRIGHT.md)。

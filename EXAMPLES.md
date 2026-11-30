@@ -44,6 +44,26 @@ python -m pip install matplotlib
 python examples/sdk/valuation_alignment.py --demo --csv --plot
 ```
 
+## 查询 A 股盘中行情
+
+付费账号可以查询单只证券的最新可用报价、当日分钟线，或分页获取跨日已完成的分钟 K。下面读取三一重工最近三根已收完的 5 分钟线。
+
+```python
+import os
+from alphakit import AlphaKit
+
+api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
+bars = api.cn_minute_bars("600031.SH", frequency="5", limit=3)
+print(bars)
+print(bars.attrs["metadata"].get("source_as_of"))
+```
+
+AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周期和根数。当日分钟线用 `cn_intraday` 或 `get_cn_intraday`，最新可用报价用 `cn_quote` 或 `get_cn_quote`。
+
+跨日分钟 K 使用不复权价格，支持沪深股票及 ETF 的 1、5、15、30、60 分钟周期，上证指数支持跨日 1 分钟。单次默认 240 根，最多 2,400 根，按实际返回行数计量。用 `next_after` 作增量游标，遇到空页保留上次的有效游标。
+
+账号内前 30 只持续跟踪的证券优先刷新，另有 170 个常规名额，SDK 与 MCP 共用。单次查看、向前翻页及盘后查询不占持续监控名额。轮询请参考 `next_refresh_at`，遇到 429 按服务提示等待。[查询示例和行情字段说明](https://alphakit.cn/help/research/intraday-monitoring.html)
+
 ## 验证与反馈
 
 ```console
