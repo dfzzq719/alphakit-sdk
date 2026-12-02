@@ -3,7 +3,7 @@ description: 反馈可公开讨论的调用、结果格式或说明问题
 body:
   - type: markdown
     attributes:
-      value: 请勿提交完整 Token、认证头、账号资料或含凭证的 URL。账号与授权问题请联系微信 dfzzq719，注明 SDK。
+      value: 请勿提交完整 Token、认证头、账号资料或含凭证的 URL。账号与授权问题请在[官网权限说明](https://alphakit.cn/help/sdk/access.html#contact)中扫码联系，注明 SDK。
   - type: input
     id: versions
     attributes:

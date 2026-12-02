@@ -11,7 +11,7 @@ AlphaKit SDK 是 AlphaKit 数据服务的 Python 客户端，安装包名为 `al
 
 ## 申请访问
 
-通过微信 **dfzzq719** 联系，申请时请注明：SDK。
+打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
 
 **通过微信申请，可享 30 天免费试用。** 获取有效的 Token 和 HTTPS 数据服务地址后即可使用；申请时可了解数据范围、配额与使用条件。
 
@@ -210,7 +210,7 @@ if not bars.empty:
 
 ## 文档与联系
 
-通过微信 **dfzzq719** 联系，申请时请注明：SDK。
+打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
 
 [SDK 使用文档](https://alphakit.cn/help/sdk/quick-start.html)
 

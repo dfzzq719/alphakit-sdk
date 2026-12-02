@@ -24,7 +24,7 @@ python examples/sdk/valuation_alignment.py --demo --csv
 
 ## 使用已授权的数据服务
 
-通过微信 **dfzzq719** 联系，申请时请注明：SDK。
+打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
 
 获得 Token 和对应权限后，在本地环境中设置 `ALPHAKIT_TOKEN`，并将 `ALPHAKIT_BASE_URL` 设为 `https://alphakit.cn`。示例会根据调用方法拼接接口路径。
 
