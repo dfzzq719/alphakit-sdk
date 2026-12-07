@@ -11,13 +11,15 @@ AlphaKit SDK 是 AlphaKit 数据服务的 Python 客户端，安装包名为 `al
 
 ## 申请访问
 
-打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
+**首次接入：邮箱注册，长期免费体验固定样本。** [免费注册](https://alphakit.cn/#register) · [免费数据获取与接入步骤](https://alphakit.cn/help/sdk/free-data.html)
 
-**通过微信申请，可享 30 天免费试用。** 获取有效的 Token 和 HTTPS 数据服务地址后即可使用；申请时可了解数据范围、配额与使用条件。
+免费账号使用同一组固定样本：600519.SH（贵州茅台）、000001.SZ（平安银行）、510300.SH（沪深300ETF，华泰柏瑞）、159919.SZ（沪深300ETF，嘉实）。免费样本长期有效，不设每日或累计取数配额；单次分页、合理并发限制仍适用。当前开放接口、历史覆盖和数据更新时间以账号中心与实际响应为准，不代表全市场免费权限。
+
+如需查询更多标的、数据类别或开通其他权限，请[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，通过微信联系时注明 SDK。可申请 30 天基础数据试用；具体范围、配额与使用条件在开通前确认。
 
 ## 数据服务套餐与价格
 
-SDK 客户端免费下载；以下为数据服务费用，价格均为人民币。开通相应套餐并获取有效 Token 后，即可通过 SDK 查询已授权的数据。
+SDK 客户端免费下载。固定免费样本账号无需购买下列套餐；如需扩展数据服务，以下价格均为人民币。开通相应套餐并获取有效 Token 后，即可通过 SDK 查询已授权的数据。
 
 | 数据服务套餐 | 月付 | 半年付 | 年付 | 数据范围 |
 | --- | --- | --- | --- | --- |
@@ -52,7 +54,7 @@ SDK 客户端免费下载；以下为数据服务费用，价格均为人民币�
 | 用自然语言研究 A 股，或在 AI 客户端调用行情工具 | MCP 服务 | 在支持相应连接方式的 AI 客户端中配置 AlphaKit MCP，启用获授权的工具 |
 | 直接查看 K 线、技术指标与历史分位 | AlphaView 网页工具 | 登录 AlphaKit，在浏览器中打开 AlphaView 查看图表 |
 
-三种入口可以配合使用，服务与数据范围按账户分别授权。SDK 的查询方法、MCP 工具与网页功能各有适用范围。
+三种入口可以配合使用，服务与数据范围按账户分别授权。首次接入可[免费注册并领取 Token](https://alphakit.cn/help/sdk/free-data.html)，按账号中心当前开放的接口使用固定样本。SDK 的查询方法、MCP 工具与网页功能各有适用范围。
 
 ## 可以查询什么
 
@@ -84,7 +86,7 @@ SDK 客户端免费下载；以下为数据服务费用，价格均为人民币�
 python -m pip install --upgrade alphakit-sdk
 ```
 
-将凭证保存为环境变量 `ALPHAKIT_TOKEN` 和 `ALPHAKIT_BASE_URL`；在代码中读取环境变量，避免将 Token 写入公开代码、截图或仓库。
+[邮箱注册并保存访问令牌](https://alphakit.cn/help/sdk/free-data.html#start)后，将其设置为本机环境变量 `ALPHAKIT_TOKEN`。SDK 默认连接 `https://alphakit.cn`；有需要时可通过 `ALPHAKIT_BASE_URL` 指定管理方确认的 HTTPS 数据服务地址。在代码中读取环境变量，避免将 Token 写入公开代码、截图或仓库。
 
 ```python
 import os
@@ -92,7 +94,7 @@ import alphakit as ak
 
 api = ak.AlphaKit(
     token=os.environ["ALPHAKIT_TOKEN"],
-    base_url=os.environ["ALPHAKIT_BASE_URL"],
+    base_url=os.environ.get("ALPHAKIT_BASE_URL", "https://alphakit.cn"),
 )
 
 df = api.daily(
@@ -168,7 +170,7 @@ A 股及通用方法将连接失败、超时和 HTTP 错误响应包装为 `Alph
 - **把盘中数据带入对话：** 查询单只 A 股或 ETF 的最新可用报价、当日分钟线，支持 1、5、15、30、60 分钟周期。
 - **从对话探索衔接到 Python 分析：** 先在 AI 客户端中明确研究问题，再通过 SDK 按证券代码和日期获取所需数据，在 pandas 中继续清洗、合并、计算和保存。
 
-MCP 需在 AI 客户端中单独配置，使用 AlphaKit Token 认证；SDK 与 MCP 服务权限按账户分别授权，工具与数据范围以账户权限为准。行情时效以返回的数据时间为准。
+MCP 需在 AI 客户端中单独配置，使用 AlphaKit Token 认证；SDK 与 MCP 服务权限按账户分别授权，工具与数据范围以账户权限为准。免费账号可用同一组固定样本，在账号中心确认开放接口和工具；非样本标的、全市场筛选等场景需要相应扩展权限。行情时效以返回的数据时间为准。
 
 接入方式与平台配置：登录 [AlphaKit 官网](https://alphakit.cn/)，进入「数据服务」，查看「MCP 接入」与「平台配置」。
 
@@ -180,7 +182,7 @@ MCP 需在 AI 客户端中单独配置，使用 AlphaKit Token 认证；SDK 与 
 
 **安装后就能直接查询吗？**
 
-SDK 客户端可免费下载。通过微信申请可享 30 天免费试用；开通后配置有效的 AlphaKit Token、HTTPS 数据服务地址，以及对应的 SDK 服务权限与数据权限，即可查询已授权的数据。试用后可按「数据服务套餐与价格」选择相应服务；申请方式见正文前部的「申请访问」。
+SDK 客户端可免费下载，但查询数据需要 Token 与相应权限。可先[邮箱注册长期免费样本账号](https://alphakit.cn/help/sdk/free-data.html)，配置 Token 后查询已开放的固定样本。若需更多标的或数据类别，可人工申请 30 天基础数据试用，并按需选择数据服务套餐。
 
 **SDK 和 MCP 可以使用同一个 Token 吗？**
 
@@ -188,22 +190,22 @@ SDK 客户端可免费下载。通过微信申请可享 30 天免费试用；开
 
 **可以获取实时行情吗？**
 
-使用 `api.cn_minute_bars("600031.SH", frequency="5", limit=2400)` 获取单只沪深股票或 ETF 的跨日分钟 K。支持 1、5、15、30、60 分钟，上证指数 `000001.SH` 支持 1 分钟。MCP 对应工具为 `get_cn_minute_bars`。当日报价和当日分钟线也可分别使用 `get_cn_quote` 和 `get_cn_intraday`。
+账号已开放对应分钟行情接口时，可使用 `api.cn_minute_bars("600519.SH", frequency="5", limit=2400)` 获取固定样本股票的跨日分钟 K；可查询标的与实际历史覆盖以账户权限及响应为准。支持 1、5、15、30、60 分钟，上证指数 `000001.SH` 支持 1 分钟。MCP 对应工具为 `get_cn_minute_bars`。当日报价和当日分钟线也可分别使用 `get_cn_quote` 和 `get_cn_intraday`。
 
-默认返回最近 240 根，每次最多 2,400 根。数据按北京时间升序排列，价格为未复权，成交量单位为股。行数套餐按实际交付的根数扣减，SDK 和 MCP 共用账户额度。尚未配置行数套餐的老账户仅记录行数，沿用原账户限制。历史覆盖因证券和周期而异，可从 `df.attrs["metadata"]` 查看实际覆盖、返回根数和数据截至时间。
+默认返回最近 240 根，每次最多 2,400 根。数据按北京时间升序排列，价格为未复权，成交量单位为股。行数套餐按实际交付的根数扣减，SDK 和 MCP 共用账户额度；固定免费样本账号仅记录使用行数，不设每日或累计取数配额。尚未配置行数套餐的老账户沿用原账户限制。历史覆盖因证券和周期而异，可从 `df.attrs["metadata"]` 查看实际覆盖、返回根数和数据截至时间。
 
 ```python
-bars = api.cn_minute_bars("600031.SH", frequency="5", limit=2400)
+bars = api.cn_minute_bars("600519.SH", frequency="5", limit=2400)
 if not bars.empty:
     cursor = bars.attrs["metadata"]["next_after"]
-    new_bars = api.cn_minute_bars("600031.SH", frequency="5", after=cursor)
+    new_bars = api.cn_minute_bars("600519.SH", frequency="5", after=cursor)
 ```
 
 向前翻页可传 `before=metadata["next_before"]`。两个游标均排除边界那一根。若 `coverage_limited` 为真，本次仅有部分历史可用。盘中同一分钟内重复查询可能返回零根新增。
 
 开通盘中行情权限后，通过 SDK 和 MCP 持续查询同一只证券，共用一个监控名额。盘中按开始持续查询的先后顺序，前 30 只优先刷新，另外 170 只在繁忙时可能降速。通常停止查询 3 分钟后释放名额。如果建议等待时间更长，名额保留到建议时间后 30 秒。单次查看、向前翻页及盘后查询不占持续监控名额。
 
-报价用 `api.cn_quote("600031.SH")`，当日分钟线用 `api.cn_intraday("600031.SH", frequency="5")`。报价看 `result["metadata"]`，分钟线看 `df.attrs["metadata"]`。其中 `source_as_of` 是行情截至时间，`next_refresh_at` 是建议下次查询时间（北京时间），`monitor_group` 为 `priority`、`regular` 或 `on_demand`。跨日分钟线只返回已收完的 K 线。收到 429 时按 `retry_after` 等待。
+报价用 `api.cn_quote("600519.SH")`，当日分钟线用 `api.cn_intraday("600519.SH", frequency="5")`。报价看 `result["metadata"]`，分钟线看 `df.attrs["metadata"]`。其中 `source_as_of` 是行情截至时间，`next_refresh_at` 是建议下次查询时间（北京时间），`monitor_group` 为 `priority`、`regular` 或 `on_demand`。跨日分钟线只返回已收完的 K 线。收到 429 时按 `retry_after` 等待。
 
 **查询为空或报错时，先检查什么？**
 
@@ -211,9 +213,9 @@ if not bars.empty:
 
 ## 文档与联系
 
-打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
+[免费 A 股与 ETF 数据接入](https://alphakit.cn/help/sdk/free-data.html) · [SDK 使用文档](https://alphakit.cn/help/sdk/quick-start.html) · [MCP 快速入门](https://alphakit.cn/help/mcp/quick-start.html)
 
-[SDK 使用文档](https://alphakit.cn/help/sdk/quick-start.html)
+扩展权限或人工协助：[访问权限、套餐与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
 
 ## 可运行示例与问题反馈
 

@@ -2,9 +2,9 @@
 
 ## 申请访问
 
-打开官网的[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
+首次使用可[邮箱注册长期免费固定样本账号](https://alphakit.cn/help/sdk/free-data.html)，保存访问令牌后查询账号已开放的 2 只股票及 2 只 ETF。查询更多标的、扩展权限或需要人工接入协助时，请[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，联系时注明 SDK。
 
-安装包提供 Python 客户端。使用数据服务还需要有效 Token、HTTPS 数据服务地址、对应服务权限和数据权限；申请时可了解接口、历史范围、配额与使用条件。
+安装包提供 Python 客户端。使用数据服务还需要有效 Token、HTTPS 数据服务地址、对应服务权限和数据权限；具体接口、历史范围、访问限制与使用条件以账号中心和实际响应为准。
 
 ## 提交问题
 
@@ -19,7 +19,9 @@
 
 ## 使用入口
 
+- [免费数据获取与注册](https://alphakit.cn/help/sdk/free-data.html)
 - [SDK 教程](https://alphakit.cn/help/sdk/quick-start.html)
+- [MCP 快速入门](https://alphakit.cn/help/mcp/quick-start.html)
 - [PyPI 安装包](https://pypi.org/project/alphakit-sdk/)
 - [AlphaKit 官网](https://alphakit.cn/)
 
