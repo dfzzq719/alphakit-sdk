@@ -44,18 +44,38 @@ python -m pip install matplotlib
 python examples/sdk/valuation_alignment.py --demo --csv --plot
 ```
 
+## 取数时的错误处理
+
+查询失败时捕获 `AlphaKitError`，记录接口、证券代码、日期范围或游标，以及 HTTP 状态（`status_code`）、业务码（`business_code`）、错误说明（`message`）和等待提示（`retry_after`）。示例通过标准错误输出这些信息和失败范围，并以非零状态退出。Token 通过环境变量配置，分享错误记录前先脱敏。
+
+- 成功返回零行时，按需核对交易日、参数和数据覆盖范围。两张表都成功返回后再合并和导出。
+- 遇到参数、Token 或权限问题，按错误说明修正后重查。遇到限频，按 `Retry-After` 等待并降低频率。当日配额用尽时，等额度恢复后再查。
+- 网络故障、超时或 HTTP 502、503、504 可在确认连接后间隔重试，限制次数。批量下载应记录失败范围，成功处理后才推进游标或写出结果。
+
 ## 查询 A 股盘中行情
 
 开通分钟行情权限后，可以查询单只证券的最新可用报价、当日分钟线，或分页获取跨日已完成的分钟 K。下面读取三一重工最近三根已收完的 5 分钟线。
 
 ```python
 import os
-from alphakit import AlphaKit
+import sys
+from alphakit import AlphaKit, AlphaKitError
 
 api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
-bars = api.cn_minute_bars("600031.SH", frequency="5", limit=3)
-print(bars)
-print(bars.attrs["metadata"].get("source_as_of"))
+code = "600031.SH"
+try:
+    bars = api.cn_minute_bars(code, frequency="5", limit=3)
+except AlphaKitError as exc:
+    print(f"cn_minute_bars {code} 查询失败。HTTP={exc.status_code} "
+          f"业务码={exc.business_code} Retry-After={exc.retry_after} 原因={exc.message}",
+          file=sys.stderr)
+    raise SystemExit(1) from None
+
+if bars.empty:
+    print(f"{code} 没有返回已收完的分钟 K")
+else:
+    print(bars)
+    print(bars.attrs["metadata"].get("source_as_of"))
 ```
 
 AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周期和根数。当日分钟线用 `cn_intraday` 或 `get_cn_intraday`，最新可用报价用 `cn_quote` 或 `get_cn_quote`。
@@ -71,6 +91,6 @@ python -m pip install pytest
 python -m pytest tests/test_sdk_examples.py -q
 ```
 
-测试覆盖重复键、日期范围、缺失值、负 PE、合成演示和异常信息脱敏。离线测试不代表真实账户已经获得接口权限。遇到问题请查看 [支持说明](SUPPORT.md)；不要在 Issue、代码或截图中公开 Token。
+测试覆盖重复键、日期范围、缺失值、负 PE、合成演示、失败后保留原 CSV 和异常信息脱敏。离线测试只使用模拟数据。遇到问题请查看[支持说明](SUPPORT.md)，反馈前对错误记录和截图脱敏。
 
 示例与对应离线测试的代码采用 MIT 许可，见 [示例许可证](examples/sdk/LICENSE)。数据和服务使用条件另行适用。

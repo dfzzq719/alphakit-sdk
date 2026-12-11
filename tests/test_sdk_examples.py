@@ -126,3 +126,33 @@ def test_sdk_request_exception_does_not_leak_token_or_url(monkeypatch, capsys):
     assert "daily request failed" in captured.err
     assert secret not in captured.out + captured.err
     assert "gateway.invalid" not in captured.out + captured.err
+
+
+def test_sdk_business_error_keeps_details_and_preserves_existing_csv(monkeypatch, capsys, tmp_path):
+    from alphakit import AlphaKitError
+
+    token = "token-that-must-never-appear"
+    monkeypatch.setenv("ALPHAKIT_TOKEN", token)
+
+    class FailedValuation:
+        def daily(self, **kwargs):
+            return pd.DataFrame()
+
+        def daily_basic(self, **kwargs):
+            raise AlphaKitError(1004, f"请求过快\nBearer {token} https://gateway.invalid/",
+                                status_code=429, business_code=1004, retry_after="12")
+
+    monkeypatch.setattr(common, "live_client", lambda: FailedValuation())
+    csv_path = tmp_path / "valuation_alignment.csv"
+    csv_path.write_bytes(b"previous export\n")
+    assert valuation_alignment.main([
+        "--ts-code", "000001.SZ", "--start-date", "20250102", "--end-date", "20250108",
+        "--csv", "--output-dir", str(tmp_path),
+    ]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "daily_basic request failed for 000001.SZ 20250102 to 20250108" in captured.err
+    assert "HTTP=429 business_code=1004 Retry-After=12 reason=请求过快" in captured.err
+    assert token not in captured.err and "gateway.invalid" not in captured.err
+    assert len(captured.err.splitlines()) == 1
+    assert csv_path.read_bytes() == b"previous export\n"

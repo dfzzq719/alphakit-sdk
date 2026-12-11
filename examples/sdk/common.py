@@ -122,15 +122,27 @@ def fetch_tables(query: Query, include_basic: bool, demo: bool) -> Dict[str, pd.
         daily, basic = synthetic_tables()
         return {"daily": daily, **({"daily_basic": basic} if include_basic else {})}
     client = live_client()
+    from alphakit import AlphaKitError
+
     tables = {}
     for name in (["daily", "daily_basic"] if include_basic else ["daily"]):
         try:
             tables[name] = getattr(client, name)(
                 ts_code=query.ts_code, start_date=query.start_date, end_date=query.end_date,
             )
+        except AlphaKitError as exc:
+            details = (
+                f"HTTP={exc.status_code} business_code={exc.business_code} "
+                f"Retry-After={exc.retry_after} reason={exc.message}"
+            )
+            token = os.environ.get("ALPHAKIT_TOKEN", "").strip()
+            if token:
+                details = details.replace(token, "[redacted]")
+            details = re.sub(r"https?://\S+", "[URL redacted]", details, flags=re.IGNORECASE)
+            context = f"{name} request failed for {query.ts_code} {query.start_date} to {query.end_date}."
+            raise ExampleError(f"{context} {' '.join(details.splitlines())}") from None
         except Exception:
-            # SDK/requests exceptions can contain URLs or a server response. Do not
-            # display them, chain a traceback, or write them to a log.
+            # Unexpected exceptions can contain raw request details or credentials.
             raise ExampleError(
                 name + " request failed. Check gateway availability, dates, Token permissions and quota with the administrator."
             ) from None
