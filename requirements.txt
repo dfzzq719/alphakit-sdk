@@ -1,2 +1,2 @@
-alphakit-sdk==0.2.33
+alphakit-sdk==0.2.34
 pandas>=1.3.0

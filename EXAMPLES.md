@@ -24,7 +24,7 @@ python examples/sdk/valuation_alignment.py --demo --csv
 
 ## 使用已授权的数据服务
 
-首次使用可[邮箱注册长期免费固定样本账号](https://alphakit.cn/help/sdk/free-data.html)，获得 Token 后查询已开放的 2 只股票与 2 只 ETF。下列示例使用免费样本中的平安银行；如需更多标的或接口，请[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)。
+打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
 
 获得 Token 和对应权限后，在本地环境中设置 `ALPHAKIT_TOKEN`，并将 `ALPHAKIT_BASE_URL` 设为 `https://alphakit.cn`。示例会根据调用方法拼接接口路径。
 
@@ -46,21 +46,21 @@ python examples/sdk/valuation_alignment.py --demo --csv --plot
 
 ## 查询 A 股盘中行情
 
-账号已开放对应分钟行情接口时，可以查询获授权证券的最新可用报价、当日分钟线，或分页获取跨日已完成的分钟 K。下面读取固定免费样本贵州茅台的最近三根已收完的 5 分钟线；具体覆盖以实际权限与响应为准。
+开通分钟行情权限后，可以查询单只证券的最新可用报价、当日分钟线，或分页获取跨日已完成的分钟 K。下面读取三一重工最近三根已收完的 5 分钟线。
 
 ```python
 import os
 from alphakit import AlphaKit
 
 api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
-bars = api.cn_minute_bars("600519.SH", frequency="5", limit=3)
+bars = api.cn_minute_bars("600031.SH", frequency="5", limit=3)
 print(bars)
 print(bars.attrs["metadata"].get("source_as_of"))
 ```
 
 AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周期和根数。当日分钟线用 `cn_intraday` 或 `get_cn_intraday`，最新可用报价用 `cn_quote` 或 `get_cn_quote`。
 
-跨日分钟 K 使用不复权价格，支持沪深股票及 ETF 的 1、5、15、30、60 分钟周期，上证指数支持跨日 1 分钟。单次默认 240 根，最多 2,400 根，按实际返回行数计量。固定免费样本账号记录使用行数，不设每日或累计取数配额。用 `next_after` 作增量游标，遇到空页保留上次的有效游标。
+跨日分钟 K 使用不复权价格，支持沪深股票及 ETF 的 1、5、15、30、60 分钟周期，上证指数支持跨日 1 分钟。单次默认 240 根，最多 2,400 根，按实际返回行数计量。用 `next_after` 作增量游标，遇到空页保留上次的有效游标。
 
 账号内前 30 只持续跟踪的证券优先刷新，另有 170 个常规名额，SDK 与 MCP 共用。单次查看、向前翻页及盘后查询不占持续监控名额。轮询请参考 `next_refresh_at`，遇到 429 按服务提示等待。[查询示例和行情字段说明](https://alphakit.cn/help/research/intraday-monitoring.html)
 
