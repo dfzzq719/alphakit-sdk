@@ -1,19 +1,17 @@
-# AlphaKit SDK：Python A 股数据
+# AlphaKit SDK：Python A 股与 ETF 数据
 
-**把行情、估值和行业数据接入 Python，让研究从一张可用的数据表开始。**
-
-AlphaKit SDK 是 AlphaKit 数据服务的 Python 客户端，安装包名为 `alphakit-sdk`，导入名为 `alphakit`。A 股查询返回 `pandas.DataFrame`，查询后即可继续排序、合并、分析和保存。
+AlphaKit SDK 是 AlphaKit 数据服务的 Python 客户端，支持 A 股、场内 ETF、指数和行业数据。安装包名为 `alphakit-sdk`，导入名为 `alphakit`。历史行情和估值等表格查询返回 `pandas.DataFrame`，可按证券代码和交易日整理、计算或绘图。
 
 SDK 默认连接 AlphaKit 官网。连接配置与调用示例见[工作台接入指引](https://alphakit.cn/help/sdk/quick-start.html#configuration)。
 
-- **从价格走到估值：** 查询日线、PE、PB、市值与复权因子，按证券代码和日期整理研究样本。
-- **把个股放回行业与市场：** 结合行业、板块、指数和 ETF 数据，为历史比较补充参照。
+- **历史研究**。对齐日线、PE、PB、市值和复权因子，按行业、板块或基准比较历史表现。
+- **盘中复盘**。查询沪深股票与 ETF 的 1、5、15、30、60 分钟 K 线，核对交易日、实际覆盖和行情截至时间。
 
 ## 申请访问
 
-打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
+邮箱注册后可获取访问令牌（Token），长期免费体验固定的 2 只 A 股和 2 只场内 ETF。样本代码、注册步骤及使用规则见 [AlphaKit 免费数据指南](https://alphakit.cn/help/sdk/free-data.html)。
 
-**通过微信申请，可享 30 天免费试用。** 获取有效的 Token 和 HTTPS 数据服务地址后即可使用；申请时可了解数据范围、配额与使用条件。
+账号中心提供当前开放的数据类别与查询示例。需要查询其他标的或数据类别时，可通过 AlphaKit 联系支持，确认数据覆盖和账户权限。
 
 ## 页内目录
 
@@ -85,7 +83,7 @@ MCP 需在 AI 客户端中单独配置，使用 AlphaKit Token 认证；SDK 与 
 
 **安装后就能直接查询吗？**
 
-SDK 客户端可免费下载。通过微信申请可享 30 天免费试用；开通后配置有效的 AlphaKit Token、HTTPS 数据服务地址，以及对应的 SDK 服务权限与数据权限，即可查询已授权的数据。申请方式见正文前部的「申请访问」。
+使用有效的 AlphaKit Token 登录工作台，在「数据服务 → Python SDK」查看调用示例。证券、数据类别与历史区间以当前账户权限和实际覆盖为准。
 
 **SDK 和 MCP 可以使用同一个 Token 吗？**
 
@@ -103,9 +101,7 @@ SDK 客户端可免费下载。通过微信申请可享 30 天免费试用；开
 
 ## 文档与联系
 
-打开官网[查看访问权限与联系二维码](https://alphakit.cn/help/sdk/access.html#contact)，扫码联系时请注明 SDK。
-
-[SDK 使用文档](https://alphakit.cn/help/sdk/quick-start.html)
+[Python SDK 快速入门](https://alphakit.cn/help/sdk/quick-start.html) · [MCP 快速入门](https://alphakit.cn/help/mcp/quick-start.html) · [AlphaKit 使用指南](https://alphakit.cn/help/)
 
 ## 可运行示例与问题反馈
 
