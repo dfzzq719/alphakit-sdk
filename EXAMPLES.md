@@ -44,6 +44,41 @@ python -m pip install matplotlib
 python examples/sdk/valuation_alignment.py --demo --csv --plot
 ```
 
+## 查询股票曾用名、历史在市名单和摘牌日期
+
+回测时，直接用今天的在市名单会漏掉后来退市的股票。已开通相应权限的账号可以按日期查历史名单，再按证券代码核对当时的简称和现在的状态。
+
+下面用元道通信（`301139.SZ`）核对摘牌前后两天。先设置环境变量 `ALPHAKIT_TOKEN`，再运行以下代码。
+
+```python
+import os
+from alphakit import AlphaKit
+
+api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
+code = "301139.SZ"
+names = api.query("namechange", ts_code=code)
+print(names[["name", "start_date", "end_date", "ann_date", "change_reason"]])
+
+for day in ("20261027", "20261028"):
+    rows = api.query("stock_basic_history", trade_date=day, ts_code=code)
+    print(day, len(rows), rows["name"].tolist() if not rows.empty else [])
+
+current = api.stock_basic(
+    ts_code=code, fields=["ts_code", "name", "list_status", "delist_date"]
+)
+print(current.to_string(index=False))
+```
+
+**核对结果**　简称依次为「元道通信」「*ST元道」「元道退」。10 月 27 日返回一行「元道退」，10 月 28 日返回零行。证券基础资料仍保留该代码，上市状态为 `D`，摘牌日期为 `20261028`。
+
+| 要查什么 | 方法与日期口径 |
+| --- | --- |
+| 某个简称何时使用 | `namechange` 可按 `ts_code` 或精确简称 `name` 查询。用 `start_date`、`end_date` 筛选与指定区间有交集的记录，含首尾两天。按生效日判断简称，公告日可能更早。 |
+| 某一天哪些股票在市 | `stock_basic_history` 必填 `trade_date`，支持 2016 年 1 月 1 日至今的自然日。省略 `ts_code` 可查当日名单。上市日计入，摘牌日移出。停牌和休市期间仍可能在市。 |
+| 当前状态及正式摘牌日期 | `stock_basic` 的 `list_status` 中，`L` 为上市，`D` 为退市，`P` 为暂停上市。`delist_date` 为空时不能用最后成交日代替。 |
+
+历史名单和曾用名支持 `limit`、`offset` 分页。不指定证券代码时，按个人股票参与规则过滤后再分页。北交所从 2021 年 11 月 15 日起计入，使用统一证券代码，早期交易代码可能不同。历史记录可能事后更正，回测还需核对当时能获得的信息。
+
 ## 取数时的错误处理
 
 查询失败时捕获 `AlphaKitError`，记录接口、证券代码、日期范围或游标，以及 HTTP 状态（`status_code`）、业务码（`business_code`）、错误说明（`message`）和等待提示（`retry_after`）。示例通过标准错误输出这些信息和失败范围，并以非零状态退出。Token 通过环境变量配置，分享错误记录前先脱敏。
