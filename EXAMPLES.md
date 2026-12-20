@@ -80,7 +80,40 @@ else:
 
 AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周期和根数。当日分钟线用 `cn_intraday` 或 `get_cn_intraday`，最新可用报价用 `cn_quote` 或 `get_cn_quote`。
 
-跨日分钟 K 使用不复权价格，支持沪深股票及 ETF 的 1、5、15、30、60 分钟周期，上证指数支持跨日 1 分钟。单次默认 240 根，最多 2,400 根，按实际返回行数计量。用 `next_after` 作增量游标，遇到空页保留上次的有效游标。
+跨日分钟 K 使用不复权价格，支持沪深股票及 ETF 的 1、5、15、30、60 分钟周期，上证指数支持跨日 1 分钟。单次默认 240 根，最多 2,400 根，按实际返回行数计量。
+
+### 如何查询超过 10 个交易日的 1 分钟线？
+
+**1 分钟线可查最近 3 个自然月，按北京时间每天滚动。** 2,400 根约为 10 个完整交易日。下面按页读取最近两个月，逐页显示实际返回的时间范围。其他周期按各自的实际覆盖查询。
+
+```python
+import os
+import pandas as pd
+from alphakit import AlphaKit
+
+api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
+start = (pd.Timestamp.now(tz="Asia/Shanghai").normalize()
+         - pd.DateOffset(months=2) + pd.Timedelta(days=1)).date().isoformat()
+before = None
+while True:
+    page = api.cn_minute_bars("600031.SH", frequency="1", limit=2400, before=before)
+    meta = page.attrs["metadata"]
+    start = max(start, meta["retention_start"])
+    if meta.get("coverage_limited"):
+        print("覆盖受限", meta.get("coverage_message"), meta.get("missing_session_dates"))
+    if page.empty:
+        print("本次查询没有记录")
+        break
+    rows = page.loc[page["trade_date"].str[:10] >= start]
+    if not rows.empty:
+        print(rows["trade_date"].iloc[0], rows["trade_date"].iloc[-1], len(rows))
+    cursor = meta.get("next_before")
+    if not cursor or cursor <= f"{start}T09:31:00+08:00" or (before and cursor >= before):
+        break
+    before = cursor
+```
+
+向前翻页用 `next_before`，只查新增时将最新一页的 `next_after` 传给 `after`，遇到空页保留上次的有效游标。两个参数互斥，都排除边界记录。1 分钟线的游标日期早于 `retention_start` 时，SDK 会收到 HTTP 422。实际覆盖受上市时间、停牌及数据缺口影响，缺失不能当作零成交。遇到 429 或 503 时按服务提示等待，错开重试。
 
 账号内前 30 只持续跟踪的证券优先刷新，另有 170 个常规名额，SDK 与 MCP 共用。单次查看、向前翻页及盘后查询不占持续监控名额。轮询请参考 `next_refresh_at`，遇到 429 按服务提示等待。[查询示例和行情字段说明](https://alphakit.cn/help/research/intraday-monitoring.html)
 
