@@ -9,7 +9,7 @@ SDK 默认连接 AlphaKit 官网。连接配置与调用示例见[工作台接�
 
 ## 申请访问
 
-邮箱注册后可获取访问令牌（Token），长期免费体验固定的 2 只 A 股和 2 只场内 ETF。样本代码、注册步骤及使用规则见 [AlphaKit 免费数据指南](https://alphakit.cn/help/sdk/free-data.html)。
+邮箱注册后可获取 Token，长期免费体验固定的 2 只 A 股和 2 只场内 ETF。样本代码、注册步骤及使用规则见 [AlphaKit 免费数据指南](https://alphakit.cn/help/sdk/free-data.html)。
 
 账号中心提供当前开放的数据类别与查询示例。需要查询其他标的或数据类别时，可通过 AlphaKit 联系支持，确认数据覆盖和账户权限。
 
@@ -62,6 +62,29 @@ python -m pip install --upgrade alphakit-sdk
 ```
 
 获取 AlphaKit Token 后，按[工作台接入指引](https://alphakit.cn/help/sdk/quick-start.html#configuration)配置环境并运行首次查询。
+
+### 批量取数
+
+从 0.2.37 起，同一个客户端在当前线程内复用连接。用 `with` 管理连接，循环查询时将客户端放在循环外。使用 `fields` 指定需要的列和顺序，省略时沿用默认字段。按列取数可减少传输量，行数额度仍按实际交付行数计算。
+
+```python
+import os
+from alphakit import AlphaKit, AlphaKitError
+
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    for day in ("20261126", "20261127"):
+        try:
+            frame = api.daily(ts_code="600519.SH", trade_date=day,
+                              fields=["trade_date", "close"])
+            print(frame)
+        except AlphaKitError as exc:
+            print(exc.message, exc.business_code, exc.retry_after)
+            if exc.retryable:
+                print("请按服务提示等待后再试")
+            break
+```
+
+`api.query("daily", ...)` 等通用表格查询也支持 `fields`。短暂限频时请按 `retry_after` 提示等待。SDK 不自动重发请求。服务明确返回当日请求次数已用尽（业务码 1005）和等待秒数时，同一客户端会暂停该 Token 的通用表格请求，并立即抛出带剩余秒数的异常。额度提前调整后，可调用 `api.clear_quota_wait()` 重新检查。
 
 ## 配套 MCP：让 AI 对话连接金融数据
 
