@@ -1,0 +1,10 @@
+{
+  "version": "0.2.42",
+  "package": "alphakit-sdk",
+  "pypi": "https://pypi.org/project/alphakit-sdk/0.2.42/",
+  "files": {
+    "alphakit_sdk-0.2.42-py3-none-any.whl": "d956f90f4855b99f9e39ae327aea30a00cb29c9367de41ac2cc94bbcc9c6cbba",
+    "alphakit_sdk-0.2.42.tar.gz": "95267ace6bce6e05256d7e359586f17e6d2354607983200efbcfcb35bc4a989d"
+  },
+  "scope": "Documentation, examples and offline tests; no server implementation"
+}

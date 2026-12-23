@@ -63,7 +63,37 @@ python -m pip install --upgrade alphakit-sdk
 
 获取 AlphaKit Token 后，按[工作台接入指引](https://alphakit.cn/help/sdk/quick-start.html#configuration)配置环境并运行首次查询。
 
-### 批量取数
+### 按股票下载、断点续传与每日更新
+
+从 0.2.42 起，`download()` 按证券代码生成 CSV，显示完成比例、待补数量和预计剩余时间。首次运行请指定一个空目录。程序退出后重新运行同一段代码，已保存的分页和日期区间会继续使用。
+
+```python
+import os
+from alphakit import AlphaKit
+
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    result = api.download(
+        "daily",
+        stocks=["600519.SH", "000001.SZ"],
+        start_date="20250101",
+        save_dir="data/daily",
+        resume=True,
+    )
+    for code, path in result.files.items():
+        print(code, path)
+    for code, reason in result.failed.items():
+        print("未完成", code, reason)
+```
+
+- 输出示例为 `data/daily/600519.SH.csv`。请保留目录里的隐藏进度文件，避免修改或移动受管理的 CSV。汇总时以本次 `result.files` 为准，目录中可能保留前一次名单里的文件。
+- 具备名单及行情权限时可用 `stocks="all"`，按截止日在市、且当前账户可见的 A 股名单下载。每次运行重新查询名单并计入使用量。这个名单不包括截止日之前已退市的股票。免费试用请明确指定已授权的样本代码。
+- 起止日期均包含在内。省略 `end_date` 时截至北京时间昨天，保持起始日期不变，每天重跑即可补充新增日期。显式指定今天时，下次会再查今天的数据。已完成区间不会自动检查历史修订，使用 `resume=False` 可重新下载。
+- 支持 `daily`、`daily_basic`、`adj_factor`、`stk_factor`、`moneyflow`、`etf_daily` 和 `cn_minute_bars`。ETF 日线请指定 ETF 代码。分钟线支持沪深市场，传入 `frequency="5"` 可下载 5 分钟线。每种接口、周期和字段组合使用独立目录。
+- 日频数据按最多 365 个自然日拆分，历史分钟线按时间窗口和游标翻页。输出按日期或时间升序排列。相同时间的重复行只保留一次。正常空表计为已查询，服务明确提示覆盖不完整时不会用本页替换旧文件。
+- 单只证券出错时继续处理其他证券，可恢复的短暂故障在末尾再补一轮。账号、权限、额度或本地文件异常会暂停任务。未完成的请求可能再次计量。请检查 `result.failed`。历史数据范围以账户授权和实际返回为准。
+- `progress=False` 可隐藏进度条。每只证券单独保存，单个进程顺序下载。请勿让多个任务同时使用同一目录。
+
+### 普通循环查询
 
 从 0.2.37 起，同一个客户端在当前线程内复用连接。用 `with` 管理连接，循环查询时将客户端放在循环外。使用 `fields` 指定需要的列和顺序，省略时沿用默认字段。按列取数可减少传输量，行数额度仍按实际交付行数计算。
 

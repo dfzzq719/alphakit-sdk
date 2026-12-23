@@ -79,6 +79,29 @@ print(current.to_string(index=False))
 
 历史名单和曾用名支持 `limit`、`offset` 分页。不指定证券代码时，按个人股票参与规则过滤后再分页。北交所从 2021 年 11 月 15 日起计入，使用统一证券代码，早期交易代码可能不同。历史记录可能事后更正，回测还需核对当时能获得的信息。
 
+## 按股票代码自动下载
+
+SDK 0.2.42 起可以自动拆分日期、翻页、续传并补下暂时失败的证券。下面的示例将两只股票的 5 分钟线各保存成一个 CSV。
+
+```python
+import os
+from alphakit import AlphaKit
+
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    result = api.download(
+        "cn_minute_bars", frequency="5",
+        stocks=["600519.SH", "000001.SZ"],
+        start_date="20261207", end_date="20261211",
+        save_dir="data/minute-5",
+    )
+    print("本次完成", result.downloaded)
+    print("已跳过", result.resumed)
+    print("末尾重试", result.retried)
+    print("仍未完成", result.failed)
+```
+
+请按权限选择日期。保持起始日期和下载目录不变，增大截止日期即可继续更新。使用 `stocks="all"` 需要股票名单权限，分钟线自动排除不支持的市场。要获取整个回测区间里曾经上市的股票，请先自行确定历史股票池，避免只用截止日名单造成幸存者偏差。
+
 ## 分批保存历史分钟线
 
 SDK 0.2.41 起可以把查询清单交给 `download_batch`。例如，按证券分别保存指定时间之前的一页 5 分钟线。
