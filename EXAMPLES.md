@@ -79,13 +79,33 @@ print(current.to_string(index=False))
 
 历史名单和曾用名支持 `limit`、`offset` 分页。不指定证券代码时，按个人股票参与规则过滤后再分页。北交所从 2021 年 11 月 15 日起计入，使用统一证券代码，早期交易代码可能不同。历史记录可能事后更正，回测还需核对当时能获得的信息。
 
+## 分批保存历史分钟线
+
+SDK 0.2.41 起可以把查询清单交给 `download_batch`。例如，按证券分别保存指定时间之前的一页 5 分钟线。
+
+```python
+import os
+from alphakit import AlphaKit
+
+tasks = [
+    {"api_name": "cn_minute_bars", "ts_code": code, "frequency": "5",
+     "limit": 48, "before": "2026-12-11 15:01:00"}
+    for code in ("600519.SH", "000001.SZ")
+]
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    for path in api.download_batch(tasks, "minute-batch-1211"):
+        print(path)
+```
+
+首次运行使用空目录。每条查询单独保存，重跑同一清单时校验并跳过已保存的结果。需要查下一页时，请读取结果旁边的 `info.json` 中的游标，用新目录保存新一批。程序中断时未完成的查询会重新发出，可能再次计量。权限、额度和数据范围以账号授权为准。
+
 ## 取数时的错误处理
 
 查询失败时捕获 `AlphaKitError`，记录接口、证券代码、日期范围或游标，以及 HTTP 状态（`status_code`）、业务码（`business_code`）、错误说明（`message`）和等待提示（`retry_after`）。示例通过标准错误输出这些信息和失败范围，并以非零状态退出。Token 通过环境变量配置，分享错误记录前先脱敏。
 
 - 成功返回零行时，按需核对交易日、参数和数据覆盖范围。两张表都成功返回后再合并和导出。
 - 遇到参数、Token 或权限问题，按错误说明修正后重查。遇到限频，按 `Retry-After` 等待并降低频率。当日配额用尽时，等额度恢复后再查。
-- SDK 0.2.38 起，历史查询繁忙（HTTP 503、业务码 1501）时，通用表格查询会自动降速，默认最多重试两次。自行管理重试时可设置 `AlphaKit(busy_retries=0)`。其他网络故障、超时或 HTTP 502、503、504 可在确认连接后间隔重试，限制次数。批量下载应记录失败范围，成功处理后才推进游标或写出结果。
+- SDK 0.2.40 起，连接重置、超时、HTTP 502、504 和可恢复的 503 默认最多重试两次。0.2.41 起，批量任务遇到明确的短期限频提示也可等待后重试。自行管理重试可设置 `AlphaKit(busy_retries=0)`。关闭长时间等待提示可设置 `AlphaKit(show_wait=False)`。
 
 ## 查询 A 股盘中行情
 
