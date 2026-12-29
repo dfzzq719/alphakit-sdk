@@ -74,7 +74,8 @@ print(current.to_string(index=False))
 | 要查什么 | 方法与日期口径 |
 | --- | --- |
 | 某个简称何时使用 | `namechange` 可按 `ts_code` 或精确简称 `name` 查询。用 `start_date`、`end_date` 筛选与指定区间有交集的记录，含首尾两天。按生效日判断简称，公告日可能更早。 |
-| 某一天哪些股票在市 | `stock_basic_history` 必填 `trade_date`，按自然日查询。省略 `ts_code` 可查当日名单。上市日计入，摘牌日移出。停牌和休市期间仍可能在市。 |
+| 当前上市股票 | SDK 0.2.43 起用 `api.stock_basic(list_status="L")`。旧版可用 `api.query("stock_basic", list_status="L")`。省略状态保留退市证券。 |
+| 某一天哪些股票在市 | 回测按当时的名单选股，避免幸存者偏差。`stock_basic_history` 必填 `trade_date`，按自然日查询。省略 `ts_code` 可查当日名单。上市日计入，摘牌日移出。停牌和休市期间仍可能在市。 |
 | 当前状态及正式摘牌日期 | `stock_basic` 的 `list_status` 中，`L` 为上市，`D` 为退市，`P` 为暂停上市。`delist_date` 为空时不能用最后成交日代替。 |
 
 历史名单和曾用名支持 `limit`、`offset` 分页。不指定证券代码时，按个人股票参与规则过滤后再分页。北交所从 2021 年 11 月 15 日起计入，使用统一证券代码，早期交易代码可能不同。历史记录可能事后更正，回测还需核对当时能获得的信息。

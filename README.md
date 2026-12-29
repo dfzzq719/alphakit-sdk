@@ -65,6 +65,8 @@ python -m pip install --upgrade alphakit-sdk
 
 ### 按股票下载、断点续传与每日更新
 
+从 0.2.43 起，扫描当前上市股票可用 `api.stock_basic(list_status="L")`。省略状态会保留退市证券。历史回测请用 `api.query("stock_basic_history", trade_date="20241031")` 获取当时在市的名单，避免漏掉后来退市的股票。空表表示本次查询没有可返回的记录，不能当作数值为零。
+
 从 0.2.42 起，`download()` 按证券代码生成 CSV，显示完成比例、待补数量和预计剩余时间。首次运行请指定一个空目录。程序退出后重新运行同一段代码，已保存的分页和日期区间会继续使用。
 
 ```python
