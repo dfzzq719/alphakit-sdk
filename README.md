@@ -118,6 +118,12 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 
 `api.query("daily", ...)` 等通用表格查询也支持 `fields`。
 
+从 0.2.45 起，SDK 在发送筹码分布查询前检查单个证券代码。仅传日期无法查询全市场筹码分布。批量下载会先检查整份清单，每只股票单独列一项。
+
+```python
+chips = api.query("cyq_chips", ts_code="600375.SH", trade_date="20261228")
+```
+
 ### 中断后继续下载
 
 从 0.2.41 起，可用 `download_batch` 按顺序下载一组查询。首次指定一个新的本地目录。若程序中途退出，使用相同的 Token、服务地址、任务清单和目录重新运行，SDK 会校验并跳过已保存的查询。
