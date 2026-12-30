@@ -153,6 +153,12 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 
 从 0.2.39 起，通用表格查询默认携带随机调用编号和尝试序号。为区分重试成功与最终失败，同一客户端、线程、服务地址和 Token 的下一次表格请求会附带上一次调用的编号、尝试次数和结果类别。回执不包含查询参数、返回数据或错误原文，不增加请求次数。没有下一次调用时，最后一次结果保持未确认。可在创建客户端时传入 `AlphaKit(report_outcomes=False)` 关闭此功能，重试策略不受影响。
 
+## 查询北交所和沪深报价
+
+从 0.2.44 起，使用 `api.cn_quote("920438.BJ")` 查询最新可用报价。只有 `metadata.is_realtime` 为真时才能作为实时价使用。请同时检查 `metadata.source_as_of` 和 `metadata.freshness`。休市报价、延迟数据和静态参考价均不属于实时行情。
+
+`api.cn_quotes(["920438.BJ", "600519.SH"])` 每批接受 1 至 200 个代码，逐只查询和计量。请分别检查 `quotes` 和 `failed`。各证券的报价时间可能不同。批量查询仍受账户权限、频率和持续监控数量限制。
+
 ## 配套 MCP：让 AI 对话连接金融数据
 
 除了用 Python 编写查询，你也可以通过 AlphaKit MCP 服务，在支持远程 SSE 与 Bearer 认证的 AI 客户端中发起数据研究。

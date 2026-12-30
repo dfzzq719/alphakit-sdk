@@ -133,6 +133,25 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 
 ## 查询 A 股盘中行情
 
+0.2.44 起，建议使用北交所标准代码 `920438.BJ`。报价也接受 `bj920438` 和 `920438`。若将此类代码误写为沪深代码，服务确认原交易所无对应证券且北交所存在同号上市股票后才能纠正。此时可在 `metadata` 中查看 `requested_ts_code` 和 `resolved_ts_code`。历史查询继续使用原始证券代码。北交所当前支持最新可用报价，分钟线覆盖范围请单独确认。
+
+批量报价按证券逐只计量，最多传入 200 个代码，结果按规范代码索引。不同证券的报价时间可能不同。请检查失败项及每只证券的实时标记。遇到短时频率限制时，客户端按服务提示有限重试。持续监控上限和账户额度仍然有效。
+
+```python
+import os
+from alphakit import AlphaKit
+
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    result = api.cn_quotes(["920438.BJ", "600519.SH", "000001.SZ"])
+    for code, data in result["quotes"].items():
+        meta = data["metadata"]
+        if meta.get("is_realtime") is True:
+            print(code, data["quote"]["price"], meta["source_as_of"])
+        else:
+            print(code, "非实时", meta.get("freshness"), meta.get("source_as_of"))
+    print("未取得报价", result["failed"])
+```
+
 开通分钟行情权限后，可以查询单只证券的最新可用报价、当日分钟线，或分页获取跨日已完成的分钟 K。下面读取三一重工最近三根已收完的 5 分钟线。
 
 ```python
