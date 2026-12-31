@@ -190,7 +190,7 @@ AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周�
 
 ### 获取沪深 A 股当日的一根 1 分钟线
 
-沪深 A 股用 `cn_live_minute()` 读取当日最近已结束的 1 分钟线。**使用 SDK 0.2.47 时，请按示例传入 `wait=True`。数据已就绪时立即返回，否则最多等待 15 秒。** 例如，交易日 09:35:00 发起请求，目标是 09:35 结束的那根。即使它在 09:35:02 才发布，也无需等到 09:36 再查询。
+沪深 A 股用 `cn_live_minute()` 读取当日最近已结束的 1 分钟线。**从 SDK 0.2.48 起，只需传入股票代码。数据已就绪时立即返回，否则默认等待最多 15 秒。** 例如，交易日 09:35:00 发起请求，目标是 09:35 结束的那根。即使它在 09:35:02 才发布，也无需等到 09:36 再查询。
 
 ```python
 import os
@@ -198,7 +198,7 @@ from alphakit import AlphaKit, MinuteTimeout, MinuteUnavailable
 
 with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
     try:
-        bar = api.cn_live_minute("600519.SH", wait=True)
+        bar = api.cn_live_minute("600519.SH")
         print(bar.to_string(index=False))
     except MinuteUnavailable:
         print("暂无对应分钟数据")
@@ -206,7 +206,7 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
         print("等待分钟数据超时")
 ```
 
-SDK 0.2.47 省略 `wait` 或传入 `wait=False` 时立即查询。未指定目标时会返回当天最新已发布的一根，可能是上一分钟，请核对 `trade_date`。等待时可用 `timeout` 调整等待秒数，范围为 0 至 15，传 0 只检查一次。
+从 0.2.47 升级后，如需保持原来的立即查询行为，请传入 `wait=False`。未指定目标时会返回当天最新已发布的一根，可能是上一分钟，请核对 `trade_date`。等待时可用 `timeout` 调整等待秒数，范围为 0 至 15，传 0 只检查一次。
 
 用 `target_minute` 可指定当天已结束的交易分钟，传入带时区的 datetime 或北京时间字符串，例如 `2026-12-31T09:35:00+08:00`（日期换成当天）。指定目标后只返回该分钟。等待超时抛出 `MinuteTimeout`，立即查询无数据时抛出 `MinuteUnavailable`。SDK 不会自动重试。
 
