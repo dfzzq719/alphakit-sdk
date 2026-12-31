@@ -151,27 +151,20 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 
 ### 读取当日一根 1 分钟线
 
-沪深 A 股用 `cn_live_minute` 读取当日最新一根已结束的分钟线。需要等待时传 `wait=True`。异步方法 `acn_live_minute` 默认等待，支持取消协程。每次调用只发一次请求，超时或网络中断后不会自动重试。
+沪深 A 股用 `cn_live_minute()` 读取当日最近已结束的 1 分钟线。**使用 SDK 0.2.47 时，请按示例传入 `wait=True`。数据已就绪时立即返回，否则最多等待 15 秒。** 例如，交易日 09:35:00 发起请求，目标是 09:35 结束的那根。即使它在 09:35:02 才发布，也无需等到 09:36 再查询。
 
 ```python
-import asyncio
 import os
-from alphakit import AlphaKit, MinuteTimeout, MinuteUnavailable
+from alphakit import AlphaKit
 
-async def main():
-    async with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
-        try:
-            bar = await api.acn_live_minute("000001.SZ", timeout=10)
-            print(bar.to_string(index=False))
-        except MinuteTimeout:
-            print("本次等待已结束")
-        except MinuteUnavailable:
-            print("暂无对应分钟数据")
-
-asyncio.run(main())
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    bar = api.cn_live_minute("600519.SH", wait=True)
+    print(bar)
 ```
 
-等待时默认锁定请求到达时最近已结束的交易分钟。也可用 `target_minute` 指定当日交易分钟的结束时间，传入带时区的 datetime 或北京时间字符串，如 `2026-12-30T09:35:00+08:00`。仅在 `wait=True` 时可传 `timeout`，单位为秒，范围为 0 到 15，默认 15。传 0 只检查一次。
+SDK 0.2.47 省略 `wait` 或传入 `wait=False` 时立即查询。未指定目标时会返回当天最新已发布的一根，可能是上一分钟，请核对 `trade_date`。等待时可用 `timeout` 调整等待秒数，范围为 0 至 15，传 0 只检查一次。
+
+用 `target_minute` 可指定当天已结束的交易分钟，传入带时区的 datetime 或北京时间字符串，例如 `2026-12-31T09:35:00+08:00`（日期换成当天）。指定目标后只返回该分钟。等待超时抛出 `MinuteTimeout`，立即查询无数据时抛出 `MinuteUnavailable`。SDK 不会自动重试。
 
 结果为一行 DataFrame，六列依次为 `trade_date` 分钟结束时间、`open` 开盘价、`high` 最高价（参考）、`low` 最低价（参考）、`close` 收盘价和 `vol` 成交量。价格为不复权价，单位为元，成交量单位为股。旧方法 `cn_intraday` 的沪深 A 股 1 分钟调用继续可用，仍返回当日分时表。新方法每次返回一根，原来按日处理的程序应按股票和分钟结束时间保存并去重。跨日历史仍用 `cn_minute_bars`。
 
