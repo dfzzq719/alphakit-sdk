@@ -149,11 +149,37 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 
 已完成的结果包括正常返回的空表。若要刷新、改变任务顺序或更换账号，请使用新目录。不要修改已保存的文件。下载中断时，尚未写完的那一项会在下次运行时重新请求，可能再次消耗额度。普通查询和已有的 `for` 循环不会自动写文件。
 
+### 读取当日一根 1 分钟线
+
+沪深 A 股用 `cn_live_minute` 读取当日最新一根已结束的分钟线。需要等待时传 `wait=True`。异步方法 `acn_live_minute` 默认等待，支持取消协程。每次调用只发一次请求，超时或网络中断后不会自动重试。
+
+```python
+import asyncio
+import os
+from alphakit import AlphaKit, MinuteTimeout, MinuteUnavailable
+
+async def main():
+    async with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+        try:
+            bar = await api.acn_live_minute("000001.SZ", timeout=10)
+            print(bar.to_string(index=False))
+        except MinuteTimeout:
+            print("本次等待已结束")
+        except MinuteUnavailable:
+            print("暂无对应分钟数据")
+
+asyncio.run(main())
+```
+
+等待时默认锁定请求到达时最近已结束的交易分钟。也可用 `target_minute` 指定当日交易分钟的结束时间，传入带时区的 datetime 或北京时间字符串，如 `2026-12-30T09:35:00+08:00`。仅在 `wait=True` 时可传 `timeout`，单位为秒，范围为 0 到 15，默认 15。传 0 只检查一次。
+
+结果为一行 DataFrame，六列依次为 `trade_date` 分钟结束时间、`open` 开盘价、`high` 最高价（参考）、`low` 最低价（参考）、`close` 收盘价和 `vol` 成交量。价格为不复权价，单位为元，成交量单位为股。旧方法 `cn_intraday` 的沪深 A 股 1 分钟调用继续可用，仍返回当日分时表。新方法每次返回一根，原来按日处理的程序应按股票和分钟结束时间保存并去重。跨日历史仍用 `cn_minute_bars`。
+
 ### 等待与重试
 
 从 0.2.41 起，查询持续 5 秒时会在标准错误输出提示等待状态，之后提示重试和本次查询结果。传入 `AlphaKit(show_wait=False)` 可以关闭提示，不影响重试。批量下载遇到明确的短期限频提示（HTTP 429）时，也会在重试次数内按服务提示等待，最多接受 60 秒的等待提示。额度用尽不会自动重试。
 
-从 0.2.40 起，通用表格、境内行情和港美股只读查询遇到连接重置、网络超时、502、504 或可恢复的 503 时，默认最多自动重试两次。历史分钟线还会处理下载队列繁忙提示，并为归档排队预留更长时间。每次仅重试当前查询，失败后仍抛出 `AlphaKitError`。权限不足、额度用尽和参数错误不会自动重试。
+从 0.2.40 起，通用表格、境内报价与历史分钟线、港美股只读查询遇到连接重置、网络超时、502、504 或可恢复的 503 时，默认最多自动重试两次。历史分钟线还会处理下载队列繁忙提示，并为归档排队预留更长时间。每次仅重试当前查询，失败后仍抛出 `AlphaKitError`。权限不足、额度用尽和参数错误不会自动重试。
 
 重试会延长调用时间。SDK 遵循服务端的秒数提示。通用队列繁忙（1501）最多接受 10 秒，历史分钟线最多接受 60 秒，其他情况最多接受 30 秒。提示无效或超过上限时直接返回错误。网络中断时服务端可能已经完成原请求，重试可能再次消耗额度。若程序自行管理重试，可用 `AlphaKit(busy_retries=0)` 关闭自动重试。
 

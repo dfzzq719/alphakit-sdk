@@ -184,9 +184,59 @@ else:
     print(bars.attrs["metadata"].get("source_as_of"))
 ```
 
-AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周期和根数。当日分钟线用 `cn_intraday` 或 `get_cn_intraday`，最新可用报价用 `cn_quote` 或 `get_cn_quote`。
+AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周期和根数。当日 5、15、30、60 分钟线用 `cn_intraday` 或 `get_cn_intraday`，最新可用报价用 `cn_quote` 或 `get_cn_quote`。
 
 跨日分钟 K 使用不复权价格，支持沪深股票及 ETF 的 1、5、15、30、60 分钟周期，上证指数支持跨日 1 分钟。单次默认 240 根，最多 2,400 根，按实际返回行数计量。
+
+### 获取沪深 A 股当日的一根 1 分钟线
+
+同步方法 `cn_live_minute` 默认立即返回该股当日最新一根已发布的分钟线。传 `wait=True` 时，未指定目标就锁定请求到达时最近已结束的交易分钟。后续跨到下一分钟也不会更换目标。
+
+```python
+import os
+from alphakit import AlphaKit, MinuteTimeout, MinuteUnavailable
+
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    try:
+        bar = api.cn_live_minute("600519.SH", wait=True, timeout=10)
+        print(bar.to_string(index=False))
+    except MinuteUnavailable:
+        print("暂无对应分钟数据")
+    except MinuteTimeout:
+        print("等待分钟数据超时")
+```
+
+异步方法 `acn_live_minute` 默认等待。下面分别请求两只股票今天 09:35 结束的一根分钟线，请在交易日北京时间 09:35 之后运行。复用同一个客户端，退出 `async with` 时会关闭连接池。手动创建客户端时，在同一事件循环内执行 `await api.aclose()`。
+
+```python
+import asyncio
+import os
+from datetime import datetime, timedelta, timezone
+from alphakit import AlphaKit, AlphaKitError
+
+async def main():
+    now = datetime.now(timezone(timedelta(hours=8)))
+    target = now.replace(hour=9, minute=35, second=0, microsecond=0)
+    codes = ["000001.SZ", "600519.SH"]
+    async with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+        results = await asyncio.gather(*(
+            api.acn_live_minute(code, target_minute=target, timeout=10)
+            for code in codes
+        ), return_exceptions=True)
+        for code, result in zip(codes, results):
+            if isinstance(result, AlphaKitError):
+                print(code, result.status_code, result.message)
+            elif isinstance(result, BaseException):
+                raise result
+            else:
+                print(code, result.to_string(index=False))
+
+asyncio.run(main())
+```
+
+两种方法都只接受沪深 A 股，按北京时间查询当日已结束的交易分钟。指定目标时只返回该分钟。`wait=False` 时没有记录会抛出 `MinuteUnavailable`。等待到期会抛出 `MinuteTimeout`，网络错误另由 `AlphaKitError` 表示。仅在 `wait=True` 时可传 `timeout`，默认 15 秒，范围为 0 至 15 秒。传 0 只检查一次。取消异步任务会终止本次 HTTP 请求。两个方法均不会自动重试。
+
+一行结果按 `trade_date` 分钟结束时间、`open` 开盘价、`high` 最高价（参考）、`low` 最低价（参考）、`close` 收盘价、`vol` 成交量排列。价格为不复权价，单位为元，成交量单位为股。原 `cn_intraday` 的沪深 A 股 1 分钟调用继续可用，仍返回当日分时表。迁移时请将当日整表的处理方式改为按证券和分钟结束时间逐根保存、去重。
 
 ### 如何查询超过 10 个交易日的 1 分钟线？
 
