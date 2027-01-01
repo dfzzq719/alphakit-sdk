@@ -20,7 +20,7 @@
 ## 使用入口
 
 - [SDK 教程](https://alphakit.cn/help/sdk/quick-start.html)
-- [PyPI 安装包](https://pypi.org/project/alphakit-sdk/)
+- [PyPI 安装包](https://pypi.org/project/alphakitcn/)
 - [AlphaKit 官网](https://alphakit.cn/)
 
 SDK、MCP 和网页工具的服务范围分别按账户授权，具体能力与数据时间以接口说明及实际响应为准。

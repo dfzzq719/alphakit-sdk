@@ -1,0 +1,17 @@
+{
+  "version": "0.2.50",
+  "package": "alphakitcn",
+  "pypi": "https://pypi.org/project/alphakitcn/0.2.50/",
+  "files": {
+    "alphakitcn-0.2.50-py3-none-any.whl": "a164b3876c253ee6d2ffb9e32195b67293cde890a155ab063200fe564f44726f",
+    "alphakitcn-0.2.50.tar.gz": "a66b11a0d9bb9d97e9d359ca79b75749f054a24c83e88d542bd384b6ec0505a7"
+  },
+  "scope": "Documentation, examples and offline tests; no server implementation",
+  "compatibility": {
+    "package": "alphakit-sdk",
+    "files": {
+      "alphakit_sdk-0.2.50-py3-none-any.whl": "55c2f1130a43df4949003e378a622da9f73ab1ecca583b1d1e87e921a51d303f",
+      "alphakit_sdk-0.2.50.tar.gz": "d76d90e018be2806a07f30de5c093a6b519172bd5a897d50ba35428986604620"
+    }
+  }
+}

@@ -129,7 +129,7 @@ def test_sdk_request_exception_does_not_leak_token_or_url(monkeypatch, capsys):
 
 
 def test_sdk_business_error_keeps_details_and_preserves_existing_csv(monkeypatch, capsys, tmp_path):
-    from alphakit import AlphaKitError
+    from alphakitcn import AlphaKitError
 
     token = "token-that-must-never-appear"
     monkeypatch.setenv("ALPHAKIT_TOKEN", token)

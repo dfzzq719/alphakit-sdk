@@ -108,11 +108,11 @@ def live_client():
         raise ExampleError("Set ALPHAKIT_TOKEN in your environment, or use --demo.")
     base_url = validate_base_url(os.environ.get("ALPHAKIT_BASE_URL", ""))
     try:
-        from alphakit import AlphaKit
+        from alphakitcn import AlphaKit
 
         return AlphaKit(token=token, base_url=base_url)
     except ImportError:
-        raise ExampleError("Install alphakit-sdk first, using the requirements.txt included with these examples.") from None
+        raise ExampleError("Install alphakitcn first, using the requirements.txt included with these examples.") from None
     except Exception:
         raise ExampleError("Could not initialize the SDK. Check your local installation and gateway configuration.") from None
 
@@ -122,7 +122,7 @@ def fetch_tables(query: Query, include_basic: bool, demo: bool) -> Dict[str, pd.
         daily, basic = synthetic_tables()
         return {"daily": daily, **({"daily_basic": basic} if include_basic else {})}
     client = live_client()
-    from alphakit import AlphaKitError
+    from alphakitcn import AlphaKitError
 
     tables = {}
     for name in (["daily", "daily_basic"] if include_basic else ["daily"]):

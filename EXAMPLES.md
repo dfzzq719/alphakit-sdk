@@ -4,7 +4,7 @@
 
 ## 安装
 
-需要 Python 3.8 或以上。在本仓库根目录运行：
+新代码使用 `from alphakitcn import AlphaKit`。旧代码的 `from alphakit import AlphaKit` 可通过兼容包继续使用。需要 Python 3.8 或以上。在本仓库根目录运行：
 
 ```console
 python -m pip install -r requirements.txt
@@ -52,7 +52,7 @@ python examples/sdk/valuation_alignment.py --demo --csv --plot
 
 ```python
 import os
-from alphakit import AlphaKit
+from alphakitcn import AlphaKit
 
 api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
 code = "301139.SZ"
@@ -88,13 +88,35 @@ print(current.to_string(index=False))
 chips = api.query("cyq_chips", ts_code="600375.SH", start_date="20261228", end_date="20261230")
 ```
 
+<a id="sync"></a>
+
+## 按股票下载日线并补充新增交易日
+
+以两只股票为例，先在环境变量中设置自己的 Token。保存为 `sync.py`，首次指定一个空目录。保持起始日期不变，重复执行时补充至北京时间昨天。
+
+```python
+import os
+from alphakitcn import AlphaKit
+
+with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
+    result = api.download(
+        "daily",
+        stocks=["600519.SH", "000001.SZ"],
+        start_date="20250101",
+        save_dir="data/daily",
+        resume=True,
+    )
+    print(result.files)
+    print(result.failed)
+```
+
 ## 按股票代码自动下载
 
 SDK 0.2.42 起可以自动拆分日期、翻页、续传并补下暂时失败的证券。下面的示例将两只股票的 5 分钟线各保存成一个 CSV。
 
 ```python
 import os
-from alphakit import AlphaKit
+from alphakitcn import AlphaKit
 
 with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
     result = api.download(
@@ -117,7 +139,7 @@ SDK 0.2.41 起可以把查询清单交给 `download_batch`。例如，按证券�
 
 ```python
 import os
-from alphakit import AlphaKit
+from alphakitcn import AlphaKit
 
 tasks = [
     {"api_name": "cn_minute_bars", "ts_code": code, "frequency": "5",
@@ -147,7 +169,7 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 
 ```python
 import os
-from alphakit import AlphaKit
+from alphakitcn import AlphaKit
 
 with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
     result = api.cn_quotes(["920438.BJ", "600519.SH", "000001.SZ"])
@@ -165,7 +187,7 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 ```python
 import os
 import sys
-from alphakit import AlphaKit, AlphaKitError
+from alphakitcn import AlphaKit, AlphaKitError
 
 api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
 code = "600031.SH"
@@ -194,7 +216,7 @@ AI 客户端可调用 `get_cn_minute_bars` 并使用同样的证券代码、周�
 
 ```python
 import os
-from alphakit import AlphaKit, MinuteTimeout, MinuteUnavailable
+from alphakitcn import AlphaKit, MinuteTimeout, MinuteUnavailable
 
 with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
     try:
@@ -219,7 +241,7 @@ with AlphaKit(token=os.environ["ALPHAKIT_TOKEN"]) as api:
 ```python
 import os
 import pandas as pd
-from alphakit import AlphaKit
+from alphakitcn import AlphaKit
 
 api = AlphaKit(token=os.environ["ALPHAKIT_TOKEN"])
 start = (pd.Timestamp.now(tz="Asia/Shanghai").normalize()
