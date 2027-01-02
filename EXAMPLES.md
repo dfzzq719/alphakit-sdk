@@ -279,3 +279,105 @@ python -m pytest tests/test_sdk_examples.py -q
 测试覆盖重复键、日期范围、缺失值、负 PE、合成演示、失败后保留原 CSV 和异常信息脱敏。离线测试只使用模拟数据。遇到问题请查看[支持说明](SUPPORT.md)，反馈前对错误记录和截图脱敏。
 
 示例与对应离线测试的代码采用 MIT 许可，见 [示例许可证](examples/sdk/LICENSE)。数据和服务使用条件另行适用。
+
+### 市场数据集与历史范围
+
+使用已安装客户端的 `query` 方法。示例中的 `api` 是已初始化的 AlphaKit 客户端，账户需具备相应权限。
+
+```python
+st = api.query("stock_st", trade_date="20261211", limit=10)
+rates = api.query("shibor", start_date="20261201", end_date="20261231")
+print(st.head(), rates.tail())
+```
+
+按统计日查询时使用 YYYYMMDD，按月查询时使用 YYYYMM。分页传入 `limit` 和 `offset`。历史记录分批补入，起止日期之间可能有缺日。日频按交易日核对，事件按自然日核对，月度及季度数据按统计期核对。目录类数据以最近一次成功更新为准。历史回测需核对当时可得日期和修订情况。工作台「数据表目录」列出可查询字段和参数。列表查询会按账户的股票屏蔽设置筛选。指定单只股票做研究时，Python 通用查询只返回表格，如需核对当前状态，请使用 MCP 或 HTTP 响应中的 `stock_states`。
+
+使用 MCP 时，可先调用 `list_market_datasets`，再调用 `query_market_dataset`。比如将 `dataset` 设为 `stock_st`，将 `params` 设为 `{"trade_date":"20261211"}`，在外层传入 `limit`。
+
+| 数据集 | 内容 | 时间字段 |
+|---|---|---|
+| `stock_st` | ST 股票每日快照 | `trade_date` |
+| `disclosure_date` | 财报披露日期表 | `end_date` |
+| `shibor` | 银行间同业拆放利率 | `trade_date` |
+| `eco_cal` | 全球财经事件 | `trade_date` |
+| `fut_daily` | 期货日线行情 | `trade_date` |
+| `fut_mapping` | 期货主力合约映射 | `trade_date` |
+| `top_inst` | 龙虎榜机构交易单 | `trade_date` |
+| `cyq_perf` | 筹码成本分位与获利比例 | `trade_date` |
+| `broker_recommend` | 券商月度金股 | `month` |
+| `etf_sz_cons` | 每日篮子组合（深市 PCF） | `trade_date` |
+| `fund_adj` | ETF 复权因子 | `trade_date` |
+| `cb_daily` | 可转债历史日线 | `trade_date` |
+| `cb_call` | 可转债赎回信息 | `ann_date` |
+| `us_tycr` | 美国国债收益率曲线利率 | `trade_date` |
+| `cn_schedule` | 中国经济数据发布日程 | `month` |
+| `etf_index` | ETF 跟踪指数 | 目录快照 |
+| `etf_limit` | ETF每日涨跌停价格 | `trade_date` |
+| `fund_factor_pro` | ETF 技术指标 | `trade_date` |
+| `bond_blk` | 债券大宗交易 | `trade_date` |
+| `bond_blk_detail` | 债券大宗交易明细 | `trade_date` |
+| `repo_daily` | 债券回购日行情 | `trade_date` |
+| `csrc_fund_new` | 新发基金申报数据 | `report_date` |
+| `fund_company` | 基金管理人 | 目录快照 |
+| `fund_div` | 基金分红 | `ann_date` |
+| `fund_manager` | 基金经理 | `ann_date` |
+| `mkt_idx_bmk` | 基金业绩基准 | 目录快照 |
+| `fx_daily` | 外汇日线行情 | `trade_date` |
+| `fx_obasic` | 外汇基础信息（海外） | 目录快照 |
+| `fintech_award` | 金融科技发展奖获奖 | `year_end` |
+| `fund_aum_type_kofia` | 韩国投资资产类型的基金AUM | `trade_date` |
+| `fund_flow_kofia` | 韩国基金资金流 | `trade_date` |
+| `fund_mmf_kofia` | 韩国货币市场基金MMF | `trade_date` |
+| `fund_overseas_kofia` | 韩国海外投资基金规模 | `trade_date` |
+| `fund_sales_kofia` | 韩国分销渠道划分的销售余额 | `trade_date` |
+| `hibor` | Hibor利率 | `trade_date` |
+| `shibor_quote` | Shibor报价数据 | `trade_date` |
+| `stk_funding_kofia` | 韩国股票市场资金详情 | `trade_date` |
+| `stk_trend_kofia` | 韩国股票市场趋势 | `trade_date` |
+| `us_tbr` | 美国短期国债利率 | `trade_date` |
+| `us_tltr` | 美国国债长期利率 | `trade_date` |
+| `us_trltr` | 美国国债长期利率平均值 | `trade_date` |
+| `us_trycr` | 美国国债实际收益率曲线利率 | `trade_date` |
+| `wz_index` | 温州民间借贷利率 | `trade_date` |
+| `industry_prices` | 中信行业指数日行情 | `trade_date` |
+| `industry_membership` | 中信行业成分 | 目录快照 |
+| `daily_info` | 沪深市场每日交易统计 | `trade_date` |
+| `idx_factor_pro` | 指数技术指标 | `trade_date` |
+| `sz_daily_info` | 深圳市场每日交易情况 | `trade_date` |
+| `ft_limit` | 期货合约涨跌停价格 | `trade_date` |
+| `fut_adjfactor` | 期货复权因子 | `trade_date` |
+| `fut_basic` | 期货合约资料 | 目录快照 |
+| `fut_daily_adj` | 期货复权行情 | `trade_date` |
+| `fut_holding` | 每日持仓排名 | `trade_date` |
+| `fut_inv_weekly` | 期货交易所库存周报 | `trade_date` |
+| `fut_rcpt_mat` | 标准仓单到期数量 | `trade_date` |
+| `fut_settle` | 每日结算参数 | `trade_date` |
+| `fut_trade_cal` | 期货交易日历 | `cal_date` |
+| `fut_trade_param` | 郑商所期货交易参数 | `trade_date` |
+| `fut_trade_param_cfx` | 中金期货交易参数 | `trade_date` |
+| `fut_trade_param_dce` | 大连商品交易所交易参数 | `trade_date` |
+| `fut_trade_param_gfe` | 广州期货交易参数 | `trade_date` |
+| `fut_weekly_monthly` | 期货周线和月线 | `trade_date` |
+| `fut_wsr` | 仓单日报 | `trade_date` |
+| `hk_tradecal` | 港股交易日历 | `cal_date` |
+| `sge_basic` | 上海黄金基础信息 | 目录快照 |
+| `sge_daily` | 上海黄金现货日行情 | `trade_date` |
+| `us_etf_basic` | 美股ETF列表 | 目录快照 |
+| `bse_mapping` | 北交所新旧代码对照 | 目录快照 |
+| `sector_prices` | 概念板块行情 | `trade_date` |
+| `sector_overview` | 概念板块分类 | `trade_date` |
+| `hsgt_top10` | 沪深股通十大成交股 | `trade_date` |
+| `margin_secs` | 融资融券标的（盘前） | `trade_date` |
+| `concept_capital` | 概念板块资金流向 | `trade_date` |
+| `stock_capital` | 个股资金流向补充口径 | `trade_date` |
+| `new_share` | IPO新股上市 | `ipo_date` |
+| `stk_ah_comparison` | AH股比价 | `trade_date` |
+| `stk_seasoned` | 股票增发 | `ann_date` |
+| `stock_company` | 上市公司扩展资料 | 目录快照 |
+| `stock_hsgt` | 港股通名单（沪、深渠道） | `trade_date` |
+| `ccass_hold` | 中央结算系统持股统计 | `trade_date` |
+| `ggt_daily` | 港股通每日成交统计 | `trade_date` |
+| `ggt_top10` | 港股通十大成交股 | `trade_date` |
+| `hk_hold` | 互联互通持股明细 | `trade_date` |
+| `moneyflow_hsgt` | 沪深港通资金流向 | `trade_date` |
+
